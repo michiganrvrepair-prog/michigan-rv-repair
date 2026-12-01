@@ -1,0 +1,45 @@
+/* Public lead capture integration. No private API credentials. */
+(function(){'use strict';
+var endpoint='https://app.cloudjobmanager.com/api/v1/engagement/public/contacts/capture?token=UEwSmIV4dmMcW_MbhOquStvqgp1G7q6cAFJ9c8uyLi4';
+var form=document.querySelector('form[data-cjm-lead]');if(!form)return;
+var busy=false,accepted=false,fallback=false;
+var button=form.querySelector('button[type="submit"]');
+var status=document.createElement('p');status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.after(status);
+var alternate=document.createElement('button');alternate.type='button';alternate.hidden=true;alternate.textContent='Send by email instead';status.after(alternate);
+function unlock(){busy=false;button.disabled=false;}
+function payload(fd,path){
+ var get=function(k){var v=fd.get(k);return typeof v==='string'?v.trim():'';};
+ var full=get('name').split(/\s+/),first=get('firstName')||get('first_name')||full.shift()||'',last=get('lastName')||get('last_name')||full.join(' ');
+ var lines=['MRR website service request','Page: '+path];
+ var labels={location:'Location',location_type:'Location type',service_address:'Service address',city:'City',zip:'ZIP',rv_location_zip:'RV location / ZIP',rvYear:'RV year',rvModel:'Make / model',rvType:'RV type',rv_type:'RV type',rv_details:'RV details',service:'Service',service_type:'Service',preferredDate:'Preferred date',preferred_date:'Preferred date',preferredTime:'Preferred time',preferred_time:'Preferred time',notes:'Issue',message:'Issue',referral:'How heard',how_heard:'How heard',lead_source:'Lead source',utm_campaign:'Campaign',contact_consent:'Contact consent'};
+ Object.keys(labels).forEach(function(k){if(get(k))lines.push(labels[k]+': '+get(k));});
+ if(!get('lead_source')){var q=new URLSearchParams(location.search);var source=(q.get('source')||q.get('utm_source')||'').toLowerCase();lines.push('Lead source: '+(source==='google'?'Google / Maps':source==='bing'?'Bing':source==='nextdoor'?'Nextdoor':'Website / direct'));}
+ var files=Array.from(fd.values()).filter(function(v){return typeof v!=='string'&&v.size>0;});
+ if(files.length)lines.push('Photos: '+files.length+' selected; delivered separately by email, not attached to this CRM record.');
+ return {firstName:first,lastName:last,email:get('email'),phone:get('phone'),message:lines.join('\n'),website:get('_honey')};
+}
+function sendEmail(){fallback=true;form.requestSubmit();fallback=false;}
+alternate.addEventListener('click',function(){if(!busy)sendEmail();});
+form.addEventListener('submit',async function(e){
+ if(e.defaultPrevented)return;
+ if(busy){e.preventDefault();return;}
+ if(fallback){if(form.elements._honey.value){e.preventDefault();return;}return;}
+ e.preventDefault();
+ if(accepted){return;}
+ var fd=new FormData(form);if(String(fd.get('_honey')||'').trim()){status.textContent='Unable to submit. Please contact MRR directly.';return;}
+ var files=Array.from(fd.values()).filter(function(v){return typeof v!=='string'&&v.size>0;});
+ if(files.reduce(function(n,f){return n+f.size;},0)>10*1024*1024||files.some(function(f){return !['image/jpeg','image/png','image/webp'].includes(f.type);})){status.textContent='Please select JPG, PNG or WebP photos totaling 10 MB or less.';return;}
+ busy=true;button.disabled=true;alternate.hidden=true;status.textContent='Sending your request…';
+ var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},15000);
+ try{
+ var response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload(fd,location.pathname)),signal:controller.signal,credentials:'omit',redirect:'error'});
+ if(!response.ok)throw new Error('HTTP failure');
+ var result=await response.json();
+ if(!result||typeof result!=='object'||Array.isArray(result)||result.success===false||result.ok===false||result.error||result.errors||result.status==='error'||result.status==='failed')throw new Error('API failure');
+ accepted=true;
+ status.textContent='Your request was accepted by our lead system. MRR will contact you to confirm service availability.';
+ if(files.length){status.textContent+=' Sending your photos separately by email…';unlock();sendEmail();button.disabled=true;alternate.textContent='Send photos by email';alternate.hidden=false;}
+ }catch(err){status.textContent='We could not confirm receipt in our lead system. Your details are still here. You can send by email instead or call 616-290-3592. Please mention if you already tried submitting.';alternate.hidden=false;unlock();}
+ finally{clearTimeout(timer);}
+});
+})();
