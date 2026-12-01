@@ -7,7 +7,8 @@
   ['https://www.jdoqocy.com/click-101918470-17219037?utm_source=chatgpt.com','rvshare'],
   ['https://www.outdoorsy.com/invite/briceb305353','outdoorsy'],
   ['https://i.refs.cc/1dWNtQ4R','rv_parts_giant'],
-  ['https://www.truvo.com/r/michigan','truvo']
+  ['https://www.truvo.com/r/michigan','truvo'],
+  ['https://www.harvest-hosts.com/38WSDSF/M2GJW/','harvest_hosts']
  ]);
  function handle(event){
   if(event.type==='auxclick'&&event.button!==1)return;
