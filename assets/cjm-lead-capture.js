@@ -44,7 +44,7 @@ form.addEventListener('submit',async function(e){
  var files=Array.from(fd.values()).filter(function(v){return typeof v!=='string'&&v.size>0;});
  if(files.reduce(function(n,f){return n+f.size;},0)>10*1024*1024||files.some(function(f){return !['image/jpeg','image/png','image/webp'].includes(f.type);})){status.textContent='Please select JPG, PNG or WebP photos totaling 10 MB or less.';return;}
  busy=true;button.disabled=true;alternate.hidden=true;status.textContent='Sending your request…';
- var timer,stage='security verification',httpStatus=0;
+ var timer,stage='security verification',httpStatus=0,apiDetail='';
  try{
  var data=payload(fd,location.pathname);
  if(!data.consent)throw new Error('Consent missing');
@@ -54,11 +54,16 @@ form.addEventListener('submit',async function(e){
  var response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:controller.signal,credentials:'omit',redirect:'error'});
  httpStatus=response.status;
  var result=await response.json().catch(function(){return {};});
- if(!response.ok||result.success===false||result.ok===false||result.error||result.errors||result.status==='error'||result.status==='failed'||Number(result.statusCode)>=400)throw new Error('API failure');
+ if(!response.ok||!result||result.success===false||result.ok===false||result.error||result.errors||result.status==='error'||result.status==='failed'||Number(result.statusCode)>=400){
+ var detail=result&&(result.message||result.error);
+ if(Array.isArray(detail))detail=detail.filter(function(v){return typeof v==='string';}).join('; ');
+ if(typeof detail==='string')apiDetail=detail.replace(/[\x00-\x1f\x7f]/g,' ').slice(0,400);
+ throw new Error('API failure');
+ }
  accepted=true;
  status.textContent='Your request was accepted by our lead system. MRR will contact you to confirm service availability.';
  if(files.length){status.textContent+=' Sending your photos separately by email…';unlock();sendEmail();button.disabled=true;alternate.textContent='Send photos by email';alternate.hidden=false;}
- }catch(err){status.textContent=(stage==='security verification'?'Security verification could not be completed.':'We could not confirm receipt in our lead system'+(httpStatus?' (HTTP '+httpStatus+')':'')+'.')+' Your details are still here. Send by email instead or call 616-290-3592. Please mention if you already tried submitting.';alternate.hidden=false;unlock();}
+ }catch(err){status.textContent=(stage==='security verification'?'Security verification could not be completed.':'We could not confirm receipt in our lead system'+(httpStatus?' (HTTP '+httpStatus+')':'')+'.')+(apiDetail?' Cloud Job Manager response: '+apiDetail+'.':'')+' Your details are still here. Send by email instead or call 616-290-3592. Please mention if you already tried submitting.';alternate.hidden=false;unlock();}
  finally{clearTimeout(timer);}
 });
 })();
