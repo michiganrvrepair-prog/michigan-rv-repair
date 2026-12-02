@@ -23,3 +23,6 @@
 .mrr-safe-section ul{padding-left:24px}
 .mrr-safe-label{display:inline-flex;align-items:center;background:#f5deb0;color:#3e321c;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:850}
 @media(max-width:680px){.mrr-safe-hero{padding:26px}.mrr-safe-wrap{padding:30px 16px 44px}.mrr-safe-hero h1{font-size:2.1rem}}
+
+/* Keep general program notices in customer information and relevant service pages, not in the global masthead. */
+.mrr-status-banner{display:none!important}
