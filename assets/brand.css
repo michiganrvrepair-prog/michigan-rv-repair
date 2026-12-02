@@ -240,8 +240,7 @@ h1,h2,h3{letter-spacing:-.025em}h2{font-weight:900}
 .mrr-home-header .mrr-header-quote{background:var(--mrr-amber);border-color:var(--mrr-amber);color:var(--deep)!important}
 #mrr-rates-link .btn,.market-home-callout .market-home-inner>a{background:var(--mrr-amber);border-color:var(--mrr-amber);color:var(--deep)!important}
 
-/* Scenic page backgrounds — locally hosted user-supplied photographs.
-   Keep navigation, forms, content cards and existing homepage artwork intact. */
+/* Full-page scenic wallpaper, with readable content surfaces. */
 @media screen {
 :root{--mrr-scenic-photo:url('/assets/photo-1568576550491-185584b2145a.jpeg')}
 html:has(link[rel="canonical"]:is([href^="https://michigan-rv-repair.com/campgrounds/"],[href^="https://michigan-rv-repair.com/destinations/"])){--mrr-scenic-photo:url('/assets/photo-1596470689751-54f9687c1b7f.jpeg')}
@@ -250,7 +249,14 @@ html:has(link[rel="canonical"]:is([href^="https://michigan-rv-repair.com/service
 html:has(link[rel="canonical"]:is([href^="https://michigan-rv-repair.com/roadlife/"],[href^="https://michigan-rv-repair.com/community/"],[href^="https://michigan-rv-repair.com/annual-care/"])){--mrr-scenic-photo:url('/assets/photo-1635787501769-10b8e23b3ded.jpeg')}
 html:has(link[rel="canonical"]:is([href^="https://michigan-rv-repair.com/university/"],[href^="https://michigan-rv-repair.com/rv-maintenance/"],[href^="https://michigan-rv-repair.com/design/"])){--mrr-scenic-photo:url('/assets/photo-1781211901352-390b93468b01.jpeg')}
 html:has(link[rel="canonical"]:is([href^="https://michigan-rv-repair.com/schedule/"],[href^="https://michigan-rv-repair.com/contact/"],[href^="https://michigan-rv-repair.com/get-a-repair-quote/"],[href^="https://michigan-rv-repair.com/locations/"])){--mrr-scenic-photo:url('/assets/photo-1781974179212-841897fadbec.jpeg')}
-body .mrr-splash,body .simple-hero,body>main>.hero{background-image:linear-gradient(100deg,rgba(16,47,37,.91),rgba(16,47,37,.76)),var(--mrr-scenic-photo)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
-body .hero-home,body .document-hero{background-image:linear-gradient(100deg,rgba(243,239,232,.94),rgba(243,239,232,.70)),var(--mrr-scenic-photo)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
-body .schedule-main{background-image:linear-gradient(rgba(243,239,232,.94),rgba(243,239,232,.94)),var(--mrr-scenic-photo)!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+
+html{background-color:#173f32}
+body{background-color:transparent!important;background-image:linear-gradient(rgba(16,47,37,.12),rgba(16,47,37,.12)),var(--mrr-scenic-photo)!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important;background-repeat:no-repeat!important;min-height:100vh}
+body>main,body .schedule-main{background:transparent!important}
+body .mrr-splash,body .simple-hero,body>main>.hero{background:rgba(16,47,37,.76)!important}
+body .document-hero,body .hero-home{background:transparent!important}
+body .document-section,body>main>.section,body .mrr-space,body .request-wrap,body .owner-intro-block,body .mrr-conversion-panel{background:transparent!important}
+body .document-section>.container,body>main>.section>.container,body>main>.section>.wrap,body .mrr-space>.container,body .owner-intro-block>.container,body .mrr-conversion-panel>.container,body .schedule-wrap,body .hero-home>.container{background:rgba(245,241,234,.96);padding:clamp(20px,3vw,40px);width:calc(100% - 48px);margin-inline:auto;box-sizing:border-box}
+body .document-hero .mrr-three-rs-content{background:rgba(243,239,232,.94)!important}
+@media(max-width:680px){body .document-section>.container,body>main>.section>.container,body>main>.section>.wrap,body .mrr-space>.container,body .owner-intro-block>.container,body .mrr-conversion-panel>.container,body .schedule-wrap,body .hero-home>.container{width:calc(100% - 24px);padding:18px}body{background-attachment:scroll!important;background-size:auto 100vh!important;background-repeat:repeat-y!important}}
 }
