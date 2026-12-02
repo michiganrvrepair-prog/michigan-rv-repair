@@ -1,7 +1,7 @@
 /* Shared scenic introduction, opt-in on navigation destinations only. */
-.mrr-destination-scenic{background-color:#173f32!important;background-image:linear-gradient(90deg,rgba(16,47,37,.96) 0%,rgba(16,47,37,.90) 48%,rgba(16,47,37,.55) 100%),url('/assets/mrr-new-hero-right.webp')!important;background-repeat:no-repeat!important;background-position:center,right bottom!important;background-size:cover,auto 180%!important;color:#fff!important;border-bottom:3px solid #e0b474}
+.mrr-destination-scenic{background-color:#173f32!important;background-image:linear-gradient(90deg,rgba(16,47,37,.88) 0%,rgba(16,47,37,.72) 48%,rgba(16,47,37,.20) 100%),url('/assets/mrr-lakeside-background.webp')!important;background-repeat:no-repeat!important;background-position:center,center 65%!important;background-size:cover,cover!important;color:#fff!important;border-bottom:3px solid #e0b474}
 .mrr-destination-scenic h1,.mrr-destination-scenic h2{color:#fff!important}
 .mrr-destination-scenic h1 em,.mrr-destination-scenic h1 span{color:#e0b474!important}
 .mrr-destination-scenic p:not([class*="kicker"]):not([class*="eyebrow"]){color:#f5f1ea!important}
 .mrr-destination-scenic :is(.eyebrow,.label,.rates-kicker,.mi-kicker,.rl-kicker,.mrr-safe-kicker,.legal-eyebrow,.shop-overline,.mrr-yelp-eyebrow){color:#e0b474!important}
-@media(max-width:700px){.mrr-destination-scenic{background-image:linear-gradient(rgba(16,47,37,.86),rgba(16,47,37,.92)),url('/assets/mrr-new-hero-right.webp')!important;background-size:cover,auto 140%!important}}
+@media(max-width:700px){.mrr-destination-scenic{background-image:linear-gradient(rgba(16,47,37,.86),rgba(16,47,37,.92)),url('/assets/mrr-lakeside-background.webp')!important;background-size:cover,cover!important}}
