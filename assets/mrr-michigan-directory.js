@@ -54,7 +54,7 @@
     pageLabel.textContent = `Page ${page} of ${pages}`;
     prev.disabled = page <= 1;
     next.disabled = page >= pages;
-    const label = mode === 'database' ? 'MRR database listings' : 'illustrative Michigan examples';
+    const label = mode === 'database' ? 'campground listings' : 'illustrative Michigan examples';
     status.textContent = `${total.toLocaleString()} matching ${label} · page ${page}`;
   }
   async function loadExamples() {
@@ -72,33 +72,29 @@
       }));
     } catch { offline = []; }
   }
-  async function query() {
-    const thisRun = ++runNumber;
-    const qs = new URLSearchParams({ page: String(page), q: search.value.trim(), category: category.value, region: region.value });
-    try {
-      const url = new URL('https://qxolqdrdypfjtkqgbmoi.supabase.co/rest/v1/mrr_campground_directory');
-      url.searchParams.set('select','name,city,county,postal_code,category,category_label,region,latitude,longitude,website_url,booking_url,source_name,source_url,verification_status');
-      url.searchParams.set('state','eq.MI');url.searchParams.set('listing_status','eq.published');url.searchParams.set('order','name.asc');
-      if(category.value!=='all')url.searchParams.set('category','eq.'+category.value);
-      if(region.value!=='all')url.searchParams.set('region','eq.'+region.value);
-      const needle=search.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,' ');
-      if(needle)url.searchParams.set('or','(name.ilike.*'+needle+'*,city.ilike.*'+needle+'*,county.ilike.*'+needle+'*,postal_code.ilike.*'+needle+'*)');
-      url.searchParams.set('offset',String((page-1)*PER));url.searchParams.set('limit',String(PER));
-      const res=await fetch(url,{headers:{apikey:'sb_publishable_owYCTZ04rHA-keIw16413Q_CVdiW9t6',Prefer:'count=exact'}});
-      if(!res.ok)throw Error('Database unavailable');const rows=await res.json();if(thisRun!==runNumber)return;
-      mode='database';total=Number(res.headers.get('content-range')?.split('/')[1]);if(!Number.isFinite(total))total=rows.length;
-      current=rows.map(adapt);sourceStatus.textContent='MRR published campground directory · verify details before booking';
-    } catch {
-      if (thisRun !== runNumber) return;
-      mode = 'starter';
-      const needle = search.value.toLowerCase().trim(), cat = category.value, reg = region.value;
-      const matches = offline.filter(x => (cat === 'all' || cat === x.category) && (reg === 'all' || reg === x.region) && (!needle || x.searchText.includes(needle)));
-      total = matches.length;
-      current = matches.slice((page - 1) * PER, page * PER);
-      sourceStatus.textContent = 'Illustrative starter examples · live database not connected';
-    }
-    display(current);
+  // Load complete source collections once; search and paginate the merged inventory locally.
+  const sources=[
+    {url:'https://www.mcgi.state.mi.us/maps/rest/services/MDOT/DEGR_MapService2/MapServer/23',name:'Michigan MDOT All Campgrounds',category:'other'},
+    {url:'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/ArcGIS/rest/services/dnrParksAndRecreation/FeatureServer/2',name:'Michigan DNR State Park Campgrounds',category:'state-park'},
+    {url:'https://services3.arcgis.com/Jdnp1TjADvSDxMAX/ArcGIS/rest/services/dnrParksAndRecreation/FeatureServer/3',name:'Michigan DNR State Forest Campgrounds',category:'state-forest'}
+  ];
+  let inventory=[],loaded=false,sourceReport='';
+  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  async function getJSON(url,headers={}){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);try{const r=await fetch(url,{headers,signal:controller.signal});if(!r.ok)throw Error('Source unavailable');const j=await r.json();if(j.error)throw Error('Source error');return j}finally{clearTimeout(timer)}}
+  async function arc(source){
+    const rows=[];let offset=0;
+    while(true){const p=new URLSearchParams({where:'1=1',outFields:'*',outSR:'4326',returnGeometry:'true',f:'json',resultOffset:String(offset),resultRecordCount:'1000',orderByFields:'OBJECTID ASC'});
+      const j=await getJSON(source.url+'/query?'+p);if(!Array.isArray(j.features))throw Error('Invalid source');
+      for(const f of j.features){const a=Object.fromEntries(Object.entries(f.attributes||{}).map(([k,v])=>[k.toLowerCase(),v]));const name=a.name||a.facility||a.campground||a.campground_name;if(!name)continue;
+        const lat=f.geometry?.y,lon=f.geometry?.x;const type=String(a.type||a.ownership||'');const cat=source.category==='other'&&/state forest/i.test(type)?'state-forest':source.category==='other'&&/state park/i.test(type)?'state-park':source.category;
+        const county=a.county||'';const region=/^(alger|baraga|chippewa|delta|dickinson|gogebic|houghton|iron|keweenaw|luce|mackinac|marquette|menominee|ontonagon|schoolcraft)$/i.test(county)||lat>=46||lon< -87.6&&lat>45?'up':lat>=44.5?'northern':lat>=43?'central':lat?'southern':'unknown';
+        rows.push(adapt({name,city:a.city,county,postal_code:a.zip,category:cat,category_label:cat==='other'?(type||'Public / private campground'):undefined,region,latitude:lat,longitude:lon,website_url:a.website||a.web_url||a.url,booking_url:a.booking_url,source_name:source.name,source_url:source.url,verification_status:'unverified'}));
+      }offset+=j.features.length;if(!j.exceededTransferLimit&&j.features.length<1000)break;if(!j.features.length)break;
+    }return rows;
   }
+  async function db(){const rows=[];for(let offset=0;;offset+=500){const u=new URL('https://qxolqdrdypfjtkqgbmoi.supabase.co/rest/v1/mrr_campground_directory');u.search=new URLSearchParams({select:'*',state:'eq.MI',listing_status:'eq.published',order:'id.asc',offset:String(offset),limit:'500'});const j=await getJSON(u,{apikey:'sb_publishable_owYCTZ04rHA-keIw16413Q_CVdiW9t6'});if(!Array.isArray(j))throw Error('Invalid database');rows.push(...j.map(adapt));if(j.length<500)break}return rows}
+  async function initialize(){status.textContent='Loading statewide campground sources…';const jobs=[db(),...sources.map(arc)];const sets=await Promise.allSettled(jobs);const names=['MRR database',...sources.map(x=>x.name)];const merged=new Map();for(const x of [...offline,...sets.flatMap(z=>z.status==='fulfilled'?z.value:[])]){const key=norm(x.name);if(!key)continue;const old=merged.get(key);if(!old){merged.set(key,x);continue}if(old.city&&x.city&&norm(old.city)!==norm(x.city)){merged.set(key+'|'+norm(x.city),x);continue}merged.set(key,{...old,...x,city:x.city||old.city,site:x.site||old.site,booking:x.booking||old.booking,lat:x.lat??old.lat,lon:x.lon??old.lon,searchText:old.searchText+' '+x.searchText});}inventory=[...merged.values()].sort((a,b)=>a.name.localeCompare(b.name));loaded=true;mode='database';sourceReport=sets.map((z,i)=>names[i]+': '+(z.status==='fulfilled'?z.value.length+' records':'unavailable')).join(' · ');query();}
+  function query(){if(!loaded)return;const needle=search.value.trim().toLowerCase();const matches=inventory.filter(x=>(category.value==='all'||category.value===x.category)&&(region.value==='all'||region.value===x.region)&&(!needle||x.searchText.includes(needle)));total=matches.length;current=matches.slice((page-1)*PER,page*PER);sourceStatus.textContent=sourceReport+' · '+inventory.length+' merged listings; coverage and operation not guaranteed';display(current);}
   function schedule() { page = 1; clearTimeout(timer); timer = setTimeout(query, 180); }
   $('#mi-search-form').addEventListener('submit', e => { e.preventDefault(); page = 1; query(); });
   [search,category,region].forEach(el => el.addEventListener(el === search ? 'input' : 'change', schedule));
@@ -108,5 +104,5 @@
   }));
   prev.addEventListener('click', () => { if (page > 1) { page--; query(); $('#michigan-directory').scrollIntoView({behavior:'smooth'}); } });
   next.addEventListener('click', () => { if (page * PER < total) { page++; query(); $('#michigan-directory').scrollIntoView({behavior:'smooth'}); } });
-  loadExamples().then(query);
+  loadExamples().then(initialize);
 })();
