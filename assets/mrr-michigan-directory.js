@@ -34,17 +34,18 @@
     };
   }
   function renderCard(x) {
-    let links = `<a href="${safe(verifiedUrl(x.map))}" target="_blank" rel="noopener noreferrer" class="mi-link mi-primary">Locate campground ↗</a>`;
-    if (x.site) links += `<a href="${safe(x.site)}" target="_blank" rel="noopener noreferrer" class="mi-link">Campground website ↗</a>`;
+    const place = [x.name,x.city,'Michigan','USA'].filter(Boolean).join(', ');
+    const maps = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(place);
+    const directions = 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place);
+    const reservationSearch = 'https://www.google.com/search?q='+encodeURIComponent(place+' official campground reservations');
+    const link = (url,label,primary=false) => `<a href="${safe(url)}" target="_blank" rel="noopener noreferrer" class="mi-link${primary?' mi-primary':''}">${safe(label)} ↗</a>`;
+    let links = link(maps,'Campground details on Google Maps',true)+link(directions,'Get directions');
+    if (x.site) links += link(x.site,'Campground website');
     const booking = x.booking && !/^https?:\/\/(www\.)?midnrreservations\.com\/?$/i.test(x.booking) ? x.booking : '';
-    if (booking) links += `<a href="${safe(booking)}" target="_blank" rel="noopener noreferrer" class="mi-link">Operator reservation information ↗</a>`;
-    else if (x.category === 'state-park') links += `<a href="${BOOK}" target="_blank" rel="noopener noreferrer" class="mi-link">Open DNR booking portal (select campground) ↗</a>`;
-    else if (x.category === 'state-forest') links += '<span class="mi-source-label">Check DNR rules: most forest campgrounds are first-come, first-served.</span>';
-    else links += `<a href="https://www.google.com/search?q=${encodeURIComponent(x.name+' '+x.city+' Michigan campground reservations official website')}" target="_blank" rel="noopener noreferrer" class="mi-link">Find operator reservation page ↗</a>`;
-    if (x.category === 'state-park' || x.category === 'state-forest') links += `<a href="${DNR}" target="_blank" rel="noopener noreferrer" class="mi-link">DNR directory ↗</a>`;
-    if (x.sourceUrl) links += `<a href="${safe(x.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="mi-link">Listing source ↗</a>`;
-    links += `<a class="mi-link" href="/roadlife/trips/?campground=${encodeURIComponent(x.name)}&city=${encodeURIComponent(x.city||'')}&state=MI">Plan stay / request booking help ↗</a>`;
-    return `<article class="mi-result-card"><div class="mi-result-top"><span>${safe(x.categoryName)}</span></div><h3>${safe(x.name)}</h3><p class="mi-location">${safe([x.city,'Michigan'].filter(Boolean).join(', '))}</p><p class="mi-source-label">Source: ${safe(x.source)}</p>${x.isUnverified ? '<p class="mi-source-label">Details not recently verified</p>' : ''}<div class="mi-result-links">${links}</div></article>`;
+    if (booking) links += link(booking,'Operator reservation information');
+    else links += link(reservationSearch,'Find reservations & availability');
+    links += `<a class="mi-link" href="/roadlife/trips/?campground=${encodeURIComponent(x.name)}&city=${encodeURIComponent(x.city||'')}&state=MI">Plan my stay with MRR ↗</a>`;
+    return `<article class="mi-result-card"><div class="mi-result-top"><span>${safe(x.categoryName)}</span></div><h3>${safe(x.name)}</h3><p class="mi-location">${safe([x.city,'Michigan'].filter(Boolean).join(', '))}</p><p class="mi-source-label">Check Google Maps and the campground operator for current contact details, amenities, hours and reservation rules.</p><div class="mi-result-links">${links}</div></article>`;
   }
   function display(data) {
     const pages = Math.max(1, Math.ceil(total / PER));
