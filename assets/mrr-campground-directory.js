@@ -14,7 +14,7 @@
  function renderCard(item){
   const badges=[item.state?(stateNames[item.state]||item.state):'State unspecified',item.category].filter(Boolean).map(b=>`<span>${safe(b)}</span>`).join('');
   const site=link(item.official,'Campground website','atlas-external');
-  const reserve=link(item.booking,'Reservation information','atlas-external atlas-primary');
+  const reserve=link(item.booking,/^https?:\/\/(www\.)?midnrreservations\.com\/?$/i.test(item.booking||'')?'State reservation portal':'Reservation information','atlas-external atlas-primary');
   const map=link(item.map,'View on map','atlas-external');
   const actions=[reserve,site,map].filter(Boolean).join('')||'<span class="atlas-no-website">Direct website not supplied; confirm details with park agency.</span>';
   const loc=[item.city,item.state?stateNames[item.state]:null].filter(Boolean).join(', ');
@@ -26,6 +26,26 @@
   status.textContent='Searching the national campground directory…';
   directory.innerHTML='<p class="atlas-loading">Checking public campground records…</p>';
   prev.disabled=true;next.disabled=true;
+  if(state.value==='MI'){
+   try{
+    const responses=await Promise.allSettled([
+     fetch('/assets/mrr-michigan-featured.json').then(r=>{if(!r.ok)throw Error();return r.json()}),
+     fetch('https://qxolqdrdypfjtkqgbmoi.supabase.co/rest/v1/mrr_campground_directory?select=name,city,county,postal_code,category,category_label,website_url,booking_url,source_name&state=eq.MI&listing_status=eq.published&order=name.asc&limit=1000',{headers:{apikey:'sb_publishable_owYCTZ04rHA-keIw16413Q_CVdiW9t6'}}).then(r=>{if(!r.ok)throw Error();return r.json()})
+    ]);
+    if(token!==requestToken)return;
+    const local=responses[0].status==='fulfilled'?responses[0].value:[];
+    const db=responses[1].status==='fulfilled'?responses[1].value:[];
+    const merged=new Map();
+    for(const x of local){merged.set(x.name.toLowerCase(),{name:x.name,city:x.city,state:'MI',category:x.category,source:x.source,official:x.site,map:x.map,booking:x.bookingSearch});}
+    for(const x of db){const key=x.name.toLowerCase();const old=merged.get(key)||{};merged.set(key,{...old,name:x.name,city:x.city||old.city,county:x.county,postal:x.postal_code,state:'MI',category:x.category_label||x.category,source:x.source_name,official:x.website_url||old.official,booking:x.booking_url||old.booking,map:old.map||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+' '+(x.city||'')+' Michigan')});}
+    const q=search.value.trim().toLowerCase();const rows=[...merged.values()].filter(x=>(kind.value!=='state_parks'||/state.park|recreation area/i.test(x.category+' '+x.name))&&[x.name,x.city,x.county,x.postal].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+    totalPages=Math.max(1,Math.ceil(rows.length/18));page=Math.min(page,totalPages);
+    status.textContent=rows.length+' Michigan campground listings matched';
+    updated.textContent='Confirm campsite availability and details with the operator.';
+    directory.innerHTML=rows.length?rows.slice((page-1)*18,page*18).map(renderCard).join(''):'<div class="atlas-empty">No matching Michigan listings. Try another search.</div>';
+    refreshPager();return;
+   }catch(e){if(token!==requestToken)return;}
+  }
   const params=new URLSearchParams({kind:kind.value,state:state.value,q:search.value.trim(),page:String(page),limit:'18'});
   try{
    const controller=new AbortController(); const timer=setTimeout(()=>controller.abort(),27000);
@@ -40,15 +60,10 @@
    refreshPager();
   }catch(err){
    if(token!==requestToken)return;
-   status.textContent='National data is currently unavailable. Browse official state park links below.';
-   updated.textContent='Featured source-checked examples shown as a fallback';
+   status.textContent='National directory unavailable. Select Michigan to browse the Michigan directory.';
+   updated.textContent='';
    totalPages=page=1;refreshPager();
-   try{
-    const resp=await fetch('/assets/mrr-campgrounds.json');if(!resp.ok)throw Error('Fallback not available');
-    let rows=await resp.json();if(state.value)rows=rows.filter(x=>x.state===state.value);
-    if(search.value.trim())rows=rows.filter(x=>(x.name+' '+x.region).toLowerCase().includes(search.value.trim().toLowerCase()));
-    directory.innerHTML='<p class="atlas-fallback-label">Small offline sample only. These are not the complete national directory.</p>'+ (rows.length?rows.map((x,i)=>renderCard({id:'fallback-'+i,name:x.name,state:x.state,city:x.region,category:'Verified source link · featured example',source:x.source,official:x.url,description:x.note})).join(''):'<p class="atlas-empty">No sample results for this filter. Use the official state agency directory below.</p>');
-   }catch{directory.innerHTML='<p class="atlas-empty">No records available. Use the official state park agency list below or try again later.</p>'}
+   directory.innerHTML='<div class="atlas-empty"><h3>Michigan Campground Directory</h3><p>Browse Michigan campgrounds by name, city and region.</p><a class="mrr-btn" href="/campgrounds/michigan/">Explore Michigan Campgrounds →</a></div>';
   }
  }
  $('#atlas-search-form').addEventListener('submit',e=>{e.preventDefault();page=1;load()});
