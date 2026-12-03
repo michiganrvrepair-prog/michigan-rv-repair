@@ -1,0 +1,24 @@
+name: Refresh Michigan campground inventory
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/import-michigan-campgrounds.py', '.github/workflows/michigan-campgrounds.yml']
+  schedule:
+    - cron: '23 9 * * 1'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/import-michigan-campgrounds.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/mrr-michigan-inventory.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh Michigan campground inventory"
+            git push
+          fi
