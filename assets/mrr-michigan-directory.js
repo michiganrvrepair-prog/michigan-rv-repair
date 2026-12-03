@@ -33,11 +33,15 @@
       searchText: [row.name, row.city, row.county, row.postal_code].join(' ').toLowerCase()
     };
   }
+  const specificBooking = {"Sun Outdoors Petoskey Bay Harbor":"https://www.sunoutdoors.com/book/checkavailability/222/michigan/sun-outdoors-petoskey-bay-harbor","Sleepy Hollow State Park":"https://midnrreservations.com/create-booking/results?transactionLocationId=-2147483526&resourceLocationId=-2147483357&mapId=-2147483106&bookingCategoryId=0&isReserving=true","Silver Lake State Park":"https://midnrreservations.com/create-booking/results?resourceLocationId=-2147483360&mapId=-2147483121&searchTabGroupId=0&bookingCategoryId=0&isReserving=true"};
+  const parkInfo = {"Holland State Park":"https://www.michigan.gov/recsearch/parks/Holland","Grand Haven State Park":"https://www.michigan.gov/recsearch/parks/grandhaven"};
   function renderCard(x) {
     let links = `<a href="${safe(verifiedUrl(x.map))}" target="_blank" rel="noopener noreferrer" class="mi-link mi-primary">Locate campground ↗</a>`;
     if (x.site) links += `<a href="${safe(x.site)}" target="_blank" rel="noopener noreferrer" class="mi-link">Campground website ↗</a>`;
-    if (x.booking) links += `<a href="${safe(x.booking)}" target="_blank" rel="noopener noreferrer" class="mi-link">Campground booking ↗</a>`;
-    else if (x.category === 'state-park') links += `<a href="${BOOK}" target="_blank" rel="noopener noreferrer" class="mi-link">Search state reservations ↗</a>`;
+    const booking = specificBooking[x.name] || (x.booking && !/^https?:\/\/(www\.)?midnrreservations\.com\/?$/i.test(x.booking) ? x.booking : '');
+    if (booking) links += `<a href="${safe(booking)}" target="_blank" rel="noopener noreferrer" class="mi-link">Reserve this campground ↗</a>`;
+    else if (parkInfo[x.name]) links += `<a href="${safe(parkInfo[x.name])}#stay-overnight" target="_blank" rel="noopener noreferrer" class="mi-link">${safe(x.name)} camping &amp; reservations ↗</a>`;
+    else if (x.category === 'state-park') links += `<a href="${BOOK}" target="_blank" rel="noopener noreferrer" class="mi-link">State booking portal — select ${safe(x.name)} ↗</a>`;
     if (x.category === 'state-park' || x.category === 'state-forest') links += `<a href="${DNR}" target="_blank" rel="noopener noreferrer" class="mi-link">DNR directory ↗</a>`;
     if (x.sourceUrl) links += `<a href="${safe(x.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="mi-link">Listing source ↗</a>`;
     links += `<a class="mi-link" href="/roadlife/trips/?campground=${encodeURIComponent(x.name)}&city=${encodeURIComponent(x.city||'')}&state=MI">Plan stay / request booking help ↗</a>`;
