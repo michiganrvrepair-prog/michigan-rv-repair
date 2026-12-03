@@ -30,7 +30,7 @@
       site: verifiedUrl(row.website_url), booking: verifiedUrl(row.booking_url),
       map: mapUrl(row), source: row.source_name || 'MRR campground listing',
       sourceUrl: verifiedUrl(row.source_url), isUnverified: row.verification_status === 'unverified',
-      searchText: [row.name, row.city, row.county].join(' ').toLowerCase()
+      searchText: [row.name, row.city, row.county, row.postal_code].join(' ').toLowerCase()
     };
   }
   function renderCard(x) {
@@ -40,6 +40,7 @@
     else if (x.category === 'state-park') links += `<a href="${BOOK}" target="_blank" rel="noopener noreferrer" class="mi-link">Search state reservations ↗</a>`;
     if (x.category === 'state-park' || x.category === 'state-forest') links += `<a href="${DNR}" target="_blank" rel="noopener noreferrer" class="mi-link">DNR directory ↗</a>`;
     if (x.sourceUrl) links += `<a href="${safe(x.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="mi-link">Listing source ↗</a>`;
+    links += `<a class="mi-link" href="/roadlife/trips/?campground=${encodeURIComponent(x.name)}&city=${encodeURIComponent(x.city||'')}&state=MI">Plan stay / request booking help ↗</a>`;
     return `<article class="mi-result-card"><div class="mi-result-top"><span>${safe(x.categoryName)}</span></div><h3>${safe(x.name)}</h3><p class="mi-location">${safe([x.city,'Michigan'].filter(Boolean).join(', '))}</p><p class="mi-source-label">Source: ${safe(x.source)}</p>${x.isUnverified ? '<p class="mi-source-label">Details not recently verified</p>' : ''}<div class="mi-result-links">${links}</div></article>`;
   }
   function display(data) {
@@ -71,13 +72,18 @@
     const thisRun = ++runNumber;
     const qs = new URLSearchParams({ page: String(page), q: search.value.trim(), category: category.value, region: region.value });
     try {
-      const res = await fetch('/.netlify/functions/michigan-campgrounds?' + qs.toString(), { headers: { Accept:'application/json' } });
-      if (!res.ok) throw new Error('API not configured or unavailable');
-      const data = await res.json();
-      if (thisRun !== runNumber) return;
-      mode = 'database'; total = data.total || 0;
-      current = (data.results || []).map(adapt);
-      sourceStatus.textContent = 'MRR Supabase directory · links shown when known';
+      const url = new URL('https://qxolqdrdypfjtkqgbmoi.supabase.co/rest/v1/mrr_campground_directory');
+      url.searchParams.set('select','name,city,county,postal_code,category,category_label,region,latitude,longitude,website_url,booking_url,source_name,source_url,verification_status');
+      url.searchParams.set('state','eq.MI');url.searchParams.set('listing_status','eq.published');url.searchParams.set('order','name.asc');
+      if(category.value!=='all')url.searchParams.set('category','eq.'+category.value);
+      if(region.value!=='all')url.searchParams.set('region','eq.'+region.value);
+      const needle=search.value.trim().replace(/[^\p{L}\p{N} .'-]/gu,' ');
+      if(needle)url.searchParams.set('or','(name.ilike.*'+needle+'*,city.ilike.*'+needle+'*,county.ilike.*'+needle+'*,postal_code.ilike.*'+needle+'*)');
+      url.searchParams.set('offset',String((page-1)*PER));url.searchParams.set('limit',String(PER));
+      const res=await fetch(url,{headers:{apikey:'sb_publishable_owYCTZ04rHA-keIw16413Q_CVdiW9t6',Prefer:'count=exact'}});
+      if(!res.ok)throw Error('Database unavailable');const rows=await res.json();if(thisRun!==runNumber)return;
+      mode='database';total=Number(res.headers.get('content-range')?.split('/')[1]);if(!Number.isFinite(total))total=rows.length;
+      current=rows.map(adapt);sourceStatus.textContent='MRR published campground directory · verify details before booking';
     } catch {
       if (thisRun !== runNumber) return;
       mode = 'starter';
