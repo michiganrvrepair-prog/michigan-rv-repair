@@ -40,10 +40,16 @@
     const reservationSearch = 'https://www.google.com/search?q='+encodeURIComponent(place+' official campground reservations');
     const link = (url,label,primary=false) => `<a href="${safe(url)}" target="_blank" rel="noopener noreferrer" class="mi-link${primary?' mi-primary':''}">${safe(label)} ↗</a>`;
     let links = link(maps,'Campground details on Google Maps',true)+link(directions,'Get directions');
-    if (x.site) links += link(x.site,'Campground website');
+    const sleeper = /\bsleeper\b/i.test(x.name) && /state park|modern campground/i.test(x.name);
+    const official = sleeper ? 'https://www.michigan.gov/recsearch/parks/Sleeper' : x.site;
     const booking = x.booking && !/^https?:\/\/(www\.)?midnrreservations\.com\/?$/i.test(x.booking) ? x.booking : '';
-    if (booking) links += link(booking,'Operator reservation information');
-    else links += link(reservationSearch,'Find reservations & availability');
+    if (official) links += link(official, sleeper ? 'Sleeper campground — official reservation information' : 'Campground website');
+    if (sleeper) links += '<a class="mi-link" href="tel:+18004472757">Call DNR to reserve: 800-447-2757</a>';
+    else if (booking) links += link(booking,'Operator reservation information');
+    else if (x.category === 'state-park') {
+      links += link('https://www.google.com/search?q='+encodeURIComponent('site:michigan.gov/recsearch '+place+' camping'),'Find official park camping page');
+      links += '<a class="mi-link" href="tel:+18004472757">Call DNR reservations: 800-447-2757</a>';
+    } else links += link(reservationSearch,'Find campground reservation information');
     links += `<a class="mi-link" href="/roadlife/trips/?campground=${encodeURIComponent(x.name)}&city=${encodeURIComponent(x.city||'')}&state=MI">Plan my stay with MRR ↗</a>`;
     return `<article class="mi-result-card"><div class="mi-result-top"><span>${safe(x.categoryName)}</span></div><h3>${safe(x.name)}</h3><p class="mi-location">${safe([x.city,'Michigan'].filter(Boolean).join(', '))}</p><p class="mi-source-label">Check Google Maps and the campground operator for current contact details, amenities, hours and reservation rules.</p><div class="mi-result-links">${links}</div></article>`;
   }
