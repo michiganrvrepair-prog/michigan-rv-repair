@@ -12,15 +12,16 @@ NAV_RE=re.compile(r'<nav aria-label="Main navigation"[^>]*>[\s\S]*?</nav>')
 def money(n):
     d=Decimal(str(n))
     return f'${d:,.0f}' if d==d.to_integral() else f'${d:,.2f}'
-def span(values, monetary=True):
-    fmt=money if monetary else lambda x: str(x).removesuffix('.0')
+def span(values, monetary=True, cents=False):
+    fmt=(lambda x: f'${Decimal(str(x)):,.2f}') if cents else (money if monetary else lambda x: str(x).removesuffix('.0'))
     return fmt(values[0]) if len(values)==1 or values[0]==values[-1] else fmt(values[0])+'–'+fmt(values[-1])
 def row_values(item):
     h,p=item['hours'],item['parts']
     labor=[Decimal(str(v))*rates['standard'] for v in h]
     regular=[labor[0]+Decimal(str(p[0])),labor[-1]+Decimal(str(p[-1]))]
     priority=[Decimal(str(h[0]))*rates['emergency']+Decimal(str(p[0])),Decimal(str(h[-1]))*rates['emergency']+Decimal(str(p[-1]))]
-    return span(h,False),span(labor),span(p),span(regular),span(priority)
+    exact=bool(item.get('referenceDate'))
+    return span(h,False),span(labor),span(p,cents=exact),span(regular,cents=exact),span(priority,cents=exact)
 def service_row(item):
     h,l,p,s,e=row_values(item)
     return f'<tr><th scope="row">{html.escape(item["name"])}</th><td data-label="Labor hours">{h}</td><td data-label="Parts">{p}</td><td data-label="Regular total"><strong>{s}</strong></td><td data-label="Next-day total"><strong>{e}</strong></td></tr>'
