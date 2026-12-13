@@ -1,0 +1,334 @@
+{
+  "business": "Michigan RV Repair",
+  "phone": "616-290-3592",
+  "tel": "+16162903592",
+  "email": "service@michigan-rv-repair.com",
+  "site": "https://michigan-rv-repair.com",
+  "booking": "https://app.cloudjobmanager.com/book/michigan-rv-repair",
+  "rates": {
+    "standard": 150,
+    "emergency": 300,
+    "holiday": 450,
+    "diagnostic": 249,
+    "travel": 95,
+    "travelMiles": 15,
+    "minimumHours": 1
+  },
+  "priority": {
+    "cutoff": "2:00 PM ET",
+    "days": "Monday–Friday"
+  },
+  "roadlife": {
+    "laborDiscountPercent": 25,
+    "maximumDiscount": 1000,
+    "terms": "/roadlife/terms/"
+  },
+  "partners": {
+    "partsGiant": "https://i.refs.cc/1dWNtQ4R",
+    "merch": "https://michigan-rv-repair-shop.fourthwall.com"
+  },
+  "repairs": [
+    {
+      "id": 1,
+      "name": "Electric tongue jack replacement",
+      "hours": [
+        1.5,
+        2
+      ],
+      "parts": [
+        233.25
+      ],
+      "referenceDate": "2026-12-13",
+      "referenceUrl": "https://www.etrailer.com/Camper-Jacks/Lippert/LC285318.html"
+    },
+    {
+      "id": 2,
+      "name": "Single 12V lead-acid house battery replacement",
+      "hours": [
+        1
+      ],
+      "parts": [
+        103
+      ],
+      "referenceDate": "2026-12-13",
+      "referenceUrl": "https://www.walmart.com/ip/164242687"
+    },
+    {
+      "id": 3,
+      "name": "One accessible Schwintek slide-out motor replacement",
+      "hours": [
+        2,
+        3
+      ],
+      "parts": [
+        359.9
+      ],
+      "referenceDate": "2026-12-13",
+      "referenceUrl": "https://www.etrailer.com/Accessories-and-Parts/Lippert/LC236575.html"
+    },
+    {
+      "id": 4,
+      "name": "Slide-out diagnosis / minor electrical repair",
+      "hours": [
+        1,
+        2
+      ],
+      "parts": [
+        0,
+        75
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Slide-out controller replacement",
+      "hours": [
+        1.5,
+        2.5
+      ],
+      "parts": [
+        150,
+        450
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Converter / charger replacement",
+      "hours": [
+        2,
+        3
+      ],
+      "parts": [
+        180,
+        450
+      ]
+    },
+    {
+      "id": 7,
+      "name": "12V fuse, wiring or connection repair",
+      "hours": [
+        1,
+        2
+      ],
+      "parts": [
+        10,
+        75
+      ]
+    },
+    {
+      "id": 8,
+      "name": "120V outlet / GFCI replacement",
+      "hours": [
+        1,
+        1.5
+      ],
+      "parts": [
+        20,
+        60
+      ]
+    },
+    {
+      "id": 9,
+      "name": "30A / 50A shore power inlet replacement",
+      "hours": [
+        1.5,
+        2.5
+      ],
+      "parts": [
+        40,
+        150
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Freshwater pump replacement",
+      "hours": [
+        1.5,
+        2
+      ],
+      "parts": [
+        70,
+        180
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Accessible PEX water line leak repair",
+      "hours": [
+        1,
+        2
+      ],
+      "parts": [
+        15,
+        80
+      ]
+    },
+    {
+      "id": 12,
+      "name": "RV toilet replacement",
+      "hours": [
+        1,
+        2
+      ],
+      "parts": [
+        150,
+        350
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Toilet seal or flush valve replacement",
+      "hours": [
+        1,
+        1.5
+      ],
+      "parts": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Faucet replacement",
+      "hours": [
+        1,
+        1.5
+      ],
+      "parts": [
+        40,
+        150
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Water heater ignition board replacement",
+      "hours": [
+        1.5,
+        2.5
+      ],
+      "parts": [
+        100,
+        250
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Water heater assembly replacement",
+      "hours": [
+        3,
+        5
+      ],
+      "parts": [
+        450,
+        1000
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Furnace sail switch replacement",
+      "hours": [
+        1.5,
+        2.5
+      ],
+      "parts": [
+        25,
+        90
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Furnace blower motor replacement",
+      "hours": [
+        2.5,
+        4
+      ],
+      "parts": [
+        100,
+        300
+      ]
+    },
+    {
+      "id": 19,
+      "name": "A/C capacitor replacement",
+      "hours": [
+        1,
+        1.5
+      ],
+      "parts": [
+        25,
+        100
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Rooftop A/C unit replacement",
+      "hours": [
+        3,
+        5
+      ],
+      "parts": [
+        650,
+        1500
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Refrigerator control board replacement",
+      "hours": [
+        1.5,
+        2.5
+      ],
+      "parts": [
+        120,
+        350
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Awning motor replacement",
+      "hours": [
+        2,
+        3
+      ],
+      "parts": [
+        150,
+        450
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Awning fabric replacement (one standard awning)",
+      "hours": [
+        2,
+        4
+      ],
+      "parts": [
+        150,
+        400
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Minor roof seam reseal (localized area)",
+      "hours": [
+        1.5,
+        3
+      ],
+      "parts": [
+        30,
+        120
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Roof vent assembly replacement",
+      "hours": [
+        1.5,
+        3
+      ],
+      "parts": [
+        60,
+        220
+      ]
+    }
+  ]
+}

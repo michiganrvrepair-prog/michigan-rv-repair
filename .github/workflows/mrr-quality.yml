@@ -1,0 +1,32 @@
+name: MRR website quality
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '15 13 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: mrr-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit site
+        run: |
+          set -o pipefail
+          python3 scripts/audit-site.py | tee audit.txt
+      - name: Check generator drift (advisory until migration complete)
+        run: python3 scripts/sync-site.py --check || echo "::warning::Shared navigation or repair pricing requires synchronization"
+      - name: Publish audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrr-quality-report
+          path: audit.txt
+          retention-days: 14

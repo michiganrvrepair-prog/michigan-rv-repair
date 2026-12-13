@@ -1,0 +1,15 @@
+name: MRR external resource review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 14 * * 1'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check approved supplier and booking URLs
+        run: python3 scripts/check-external.py

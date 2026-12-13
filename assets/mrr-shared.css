@@ -1,0 +1,9 @@
+/* Shared, conservative enhancements; page-specific visual layouts remain intact. */
+:root{--mrr-core-forest:#173f32;--mrr-core-green:#347553;--mrr-core-amber:#e9b773;--mrr-core-cream:#f7f5ef}
+.mrr-nav>a.mrr-service-tab{display:inline-flex!important;align-items:center;justify-content:center;background:#225340;color:#fff!important;border-radius:5px;padding:9px 13px;min-height:44px;box-sizing:border-box;font-weight:800;text-decoration:none}
+.mrr-nav a[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
+.mrr-nav .mrr-more-panel{max-height:min(70vh,520px);overflow-y:auto;overscroll-behavior:contain}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b78343;outline-offset:3px}
+img{max-width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:700px){.mrr-nav>a.mrr-service-tab{font-size:.82rem!important;white-space:nowrap}.mrr-nav .mrr-more-panel{max-width:calc(100vw - 24px)}}
