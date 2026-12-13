@@ -1,0 +1,5 @@
+# Marketplace operating procedure
+
+Do not enable submissions or publish listings until written Michigan Department of State licensing guidance has been obtained and reviewed. No listing fees, commissions, paid placement, transaction handling, negotiations or individualized introductions. Optional service work is separate and never contingent on sales.
+
+After clearance: configure a private moderated intake, verify seller consent and ownership representation, review photos for permission and personal information, then publish approved entries to listings.json with approved=true, type, model, city, price, description, contact, expiresAt (60 days from publication), and photos (local /assets/marketplace/ paths). Remove sold, expired, disputed or withdrawn listings promptly. Do not store titles, identity documents or private contact details in this public repository. Review privacy notice and retention policy before intake. The current draft tool does not transmit any data or upload photos. No actual listings exist yet.
