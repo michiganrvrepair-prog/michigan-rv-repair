@@ -1,0 +1,3 @@
+# Permanently consolidate the former separate rates page into the RV service hub.
+/standard-rates /services/ 301!
+/standard-rates/index.html /services/ 301!
